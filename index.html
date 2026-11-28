@@ -32,9 +32,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#app{position:fixed;top:0;left:0;right:0;height:var(--appH,100%);overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;height:100%;overflow:hidden}
+.iosfix,.iosfix body{height:var(--appH)}
+.iosfix #app{position:absolute;height:var(--appH)}
+/* con la correzione attiva i contenuti in alto scendono di quanto è stata allungata l'app, fuori dalla zona sfumata di iOS */
+.iosfix #top{padding-top:calc(env(safe-area-inset-top) + max(22px, var(--shift) - 4px))}
 /* quadrante: riquadro compatto in alto, sopra la mappa */
-#top{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 14px) 10px 8px}
+#top{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 22px) 10px 8px}
 #dial{display:flex;align-items:center;gap:12px;padding:0 4px}
 #dist{font:700 clamp(34px,10.5vw,44px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 #dist small{font-size:.45em;font-weight:600;color:var(--mut);margin-left:3px}
@@ -97,7 +101,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #dlg{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.45)}
 #dlg.on{display:grid}
 #dlg .box{background:var(--bg);border-radius:18px;padding:20px;width:min(100%,380px)}
-#dlg p{margin:0 0 14px}
+#dlg p{margin:0 0 14px;white-space:pre-line}
 #dlg input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;padding:0 14px;margin-bottom:14px}
 #dlg .btns{display:flex;justify-content:flex-end;gap:8px}
 .btn{height:44px;padding:0 18px;border-radius:12px;font-weight:600;background:var(--panel)}
@@ -206,7 +210,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
     <button class="row" id="mExp"><svg class="i"><use href="#i-out"/></svg><span>Esporta backup (JSON)</span></button>
     <button class="row" id="mImp"><svg class="i"><use href="#i-in"/></svg><span>Importa backup (JSON)</span></button>
     <button class="row danger" id="mReset"><svg class="i"><use href="#i-trash"/></svg><span>Cancella tutti i dati</span></button>
-    <div class="ver">Misura Percorso <span id="ver"></span> · mappe © OpenStreetMap · percorsi OSRM/FOSSGIS · quote Open-Meteo</div>
+    <div class="ver" id="verLine">Misura Percorso <span id="ver"></span> · mappe © OpenStreetMap · percorsi OSRM/FOSSGIS · quote Open-Meteo</div>
   </div>
 </section>
 
@@ -228,7 +232,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const VERSION = 'v1.5';
+const VERSION = 'v1.6';
 const $ = id => document.getElementById(id);
 $('ver').textContent = VERSION;
 
@@ -296,9 +300,14 @@ function measure() {
   topH = $('top').offsetHeight; const bar = $('bar');
   const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   // iOS 26, app installata: la finestra può risultare più corta dello schermo e lasciare una fascia vuota in basso
+  // iOS 26, app installata: la finestra risulta più corta dello schermo e lascia una fascia vuota in basso.
+  // Un contenitore "fisso" non viene disegnato oltre la finestra, quindi qui la pagina intera viene allungata
+  // fino all'altezza dello schermo e il contenitore diventa normale (non fisso).
   if (st && /iP(hone|od)/.test(navigator.userAgent)) {
     const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    document.documentElement.style.setProperty('--appH', Math.max(H, innerHeight) + 'px');
+    const root = document.documentElement;
+    if (H > innerHeight) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); root.style.setProperty('--shift', (H - innerHeight) + 'px'); }
+    else root.classList.remove('iosfix');
   }
   barB = $('app').getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
   document.documentElement.style.setProperty('--topH', topH + 'px');
@@ -307,6 +316,8 @@ function measure() {
 measure();
 const roBox = new ResizeObserver(measure); roBox.observe($('top')); roBox.observe($('bar'));
 window.addEventListener('resize', measure);
+// con la correzione attiva la pagina è più alta della finestra: impedisce che scorra e si sposti
+window.addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, { passive: true });
 
 /* ---------- mappa ---------- */
 const LAYERS = [
@@ -628,6 +639,26 @@ $('mReset').onclick = async () => {
   if (!await dialog('Cancellare il percorso corrente, tutti i percorsi salvati e le impostazioni? L\'operazione non si può annullare.', { ok: 'Cancella tutto', red: true })) return;
   try { ['mp.set', 'mp.cur', 'mp.routes'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   pts = []; segs = []; hist = []; elev = null; elevKey = ''; render(); syncUI(); sheet(null); toast('Dati cancellati');
+};
+
+/* ---------- misure dello schermo (tocca la riga della versione nel Menu) ---------- */
+$('verLine').onclick = () => {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(probe); const cs = getComputedStyle(probe);
+  const vv = window.visualViewport, r = $('app').getBoundingClientRect(), b = $('bar').getBoundingClientRect();
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  dialog(['Misure dello schermo (' + VERSION + ')',
+    'schermo: ' + screen.width + ' × ' + screen.height,
+    'finestra: ' + innerWidth + ' × ' + innerHeight,
+    'area visibile: ' + (vv ? Math.round(vv.height) + ' (scostamento ' + Math.round(vv.offsetTop) + ')' : 'n.d.'),
+    'documento: ' + document.documentElement.clientHeight,
+    'margini sicuri: sopra ' + cs.paddingTop + ', sotto ' + cs.paddingBottom,
+    'app: da ' + Math.round(r.top) + ' a ' + Math.round(r.bottom),
+    'barra: da ' + Math.round(b.top) + ' a ' + Math.round(b.bottom),
+    'installata: ' + (st ? 'sì' : 'no') + ' · correzione: ' + (document.documentElement.classList.contains('iosfix') ? 'attiva (+' + (getComputedStyle(document.documentElement).getPropertyValue('--shift').trim()) + ')' : 'non attiva')
+  ].join('\n'));
+  probe.remove();
 };
 
 /* ---------- avvio ---------- */
