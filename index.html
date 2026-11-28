@@ -27,10 +27,10 @@ LAYOUT: quadrante fisso in alto, modalità sotto, mappa al centro, comandi fissi
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#app{position:fixed;inset:0;overflow:hidden}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:fixed;top:0;left:0;right:0;height:var(--appH,100%);overflow:hidden}
 /* quadrante: riquadro compatto in alto, sopra la mappa */
-#top{position:absolute;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 6px) 10px 10px}
+#top{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 14px) 10px 8px}
 #dial{display:flex;align-items:center;gap:12px;padding:0 4px}
 #dist{font:700 clamp(40px,12.5vw,54px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 #dist small{font-size:.45em;font-weight:600;color:var(--mut);margin-left:3px}
@@ -38,10 +38,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 #unitBtn{width:44px;height:44px;border-radius:22px;background:var(--panel);font-weight:600;flex:none}
 /* modalità */
-#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-#modes button{height:44px;border-radius:12px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:600}
-#modes button svg{width:20px;height:20px}
-#modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;background:var(--panel);border-radius:14px;padding:3px}
+#modes button{height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
+#modes button svg{width:19px;height:19px}
+#modes button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 /* mappa a tutto schermo */
 #mapWrap{position:absolute;inset:0;overflow:hidden}
 #map{position:absolute;inset:0;background:var(--panel)}
@@ -52,8 +52,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #hint{position:absolute;left:50%;bottom:calc(var(--barB,80px) + 12px);transform:translateX(-50%);background:var(--bg);padding:10px 16px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:500;font-size:15px;white-space:nowrap;pointer-events:none}
 .leaflet-bottom{bottom:var(--barB,80px)}
 /* barra comandi flottante */
-#bar{position:absolute;left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px));z-index:600;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;background:var(--bg);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
-#bar button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;border-radius:14px}
+#bar{position:absolute;left:10px;right:10px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 20px));z-index:600;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;background:var(--bg);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
+#bar button{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;border-radius:14px}
 #bar button:active,.row:active{background:var(--panel)}
 #bar button:disabled{opacity:.35}
 /* pannelli */
@@ -121,10 +121,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4 4 2 3 3"/></symbol>
-<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8 9 6H7"/></symbol>
-<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16V12l2-5h12l2 5v4zM4 16v3M20 16v3"/><circle cx="8" cy="13" r=".5"/><circle cx="16" cy="13" r=".5"/></symbol>
-<symbol id="i-line" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12.5" cy="4.5" r="1.6"/><path d="M12 8v6l-3 6M12 14l3 6M8.5 11l3.5-3 3.5 3"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M12 16l-2-7"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 15l1.5-5h11L19 15M4 15h16v3H4zM6.5 18v2M17.5 18v2"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="6" r="1.8"/><path d="M7.4 16.6 16.6 7.4"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 15v6h14v-6"/></symbol>
@@ -215,7 +215,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const VERSION = 'v1.2';
+const VERSION = 'v1.3';
 const $ = id => document.getElementById(id);
 $('ver').textContent = VERSION;
 
@@ -268,7 +268,13 @@ function dialog(msg, { input = null, ok = 'OK', red = false } = {}) {
 let topH = 160, barB = 80;
 function measure() {
   topH = $('top').offsetHeight; const bar = $('bar');
-  barB = window.innerHeight - bar.getBoundingClientRect().top;
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  // iOS 26, app installata: la finestra può risultare più corta dello schermo e lasciare una fascia vuota in basso
+  if (st && /iP(hone|od)/.test(navigator.userAgent)) {
+    const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    document.documentElement.style.setProperty('--appH', Math.max(H, innerHeight) + 'px');
+  }
+  barB = $('app').getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
   document.documentElement.style.setProperty('--topH', topH + 'px');
   document.documentElement.style.setProperty('--barB', barB + 'px');
 }
