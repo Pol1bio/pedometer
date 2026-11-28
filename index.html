@@ -35,8 +35,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #app{position:fixed;top:0;left:0;right:0;height:100%;overflow:hidden}
 .iosfix,.iosfix body{height:var(--appH)}
 .iosfix #app{position:absolute;height:var(--appH)}
-/* con la correzione attiva i contenuti in alto scendono di quanto è stata allungata l'app, fuori dalla zona sfumata di iOS */
-.iosfix #top{padding-top:calc(env(safe-area-inset-top) + max(22px, var(--shift) - 4px))}
 /* quadrante: riquadro compatto in alto, sopra la mappa */
 #top{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 22px) 10px 8px}
 #dial{display:flex;align-items:center;gap:12px;padding:0 4px}
@@ -232,7 +230,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const VERSION = 'v1.6';
+const VERSION = 'v1.7';
 const $ = id => document.getElementById(id);
 $('ver').textContent = VERSION;
 
@@ -303,10 +301,11 @@ function measure() {
   // iOS 26, app installata: la finestra risulta più corta dello schermo e lascia una fascia vuota in basso.
   // Un contenitore "fisso" non viene disegnato oltre la finestra, quindi qui la pagina intera viene allungata
   // fino all'altezza dello schermo e il contenitore diventa normale (non fisso).
-  if (st && /iP(hone|od)/.test(navigator.userAgent)) {
+  // vale per qualsiasi app installata su schermo touch: nessun controllo sul nome del dispositivo
+  if (st && navigator.maxTouchPoints > 0) {
     const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
     const root = document.documentElement;
-    if (H > innerHeight) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); root.style.setProperty('--shift', (H - innerHeight) + 'px'); }
+    if (H > innerHeight + 10) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); root.style.setProperty('--shift', (H - innerHeight) + 'px'); }
     else root.classList.remove('iosfix');
   }
   barB = $('app').getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
@@ -656,6 +655,7 @@ $('verLine').onclick = () => {
     'margini sicuri: sopra ' + cs.paddingTop + ', sotto ' + cs.paddingBottom,
     'app: da ' + Math.round(r.top) + ' a ' + Math.round(r.bottom),
     'barra: da ' + Math.round(b.top) + ' a ' + Math.round(b.bottom),
+    'tocco: ' + navigator.maxTouchPoints + ' · sistema: ' + (navigator.userAgent.match(/\(([^)]+)\)/) || ['', '?'])[1],
     'installata: ' + (st ? 'sì' : 'no') + ' · correzione: ' + (document.documentElement.classList.contains('iosfix') ? 'attiva (+' + (getComputedStyle(document.documentElement).getPropertyValue('--shift').trim()) + ')' : 'non attiva')
   ].join('\n'));
   probe.remove();
