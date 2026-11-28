@@ -23,6 +23,10 @@ LAYOUT: quadrante fisso in alto, modalità sotto, mappa al centro, comandi fissi
 :root{color-scheme:light;--bg:#ffffff;--panel:#f2f3f5;--ink:#14161a;--mut:#5b616b;--line:#d9dce1;--acc:#e8361e;--ok:#1c9c5a}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14161a;--panel:#23262d;--ink:#f4f5f7;--mut:#a3a9b3;--line:#343842}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#14161a;--panel:#23262d;--ink:#f4f5f7;--mut:#a3a9b3;--line:#343842}
+:root{--route:#e8361e}
+:root[data-pal=blue]{--bg:#ffffff;--panel:#edf1fb;--ink:#0c1838;--mut:#56628a;--line:#d5dcef;--acc:#2252ff;--route:#2252ff}
+@media (prefers-color-scheme:dark){:root[data-pal=blue]:not([data-theme=light]){--bg:#0a1124;--panel:#18213c;--ink:#e8edfc;--mut:#9aa6cc;--line:#2a3557;--acc:#5577ff}}
+:root[data-pal=blue][data-theme=dark]{--bg:#0a1124;--panel:#18213c;--ink:#e8edfc;--mut:#9aa6cc;--line:#2a3557;--acc:#5577ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -32,11 +36,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 /* quadrante: riquadro compatto in alto, sopra la mappa */
 #top{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 14px) 10px 8px}
 #dial{display:flex;align-items:center;gap:12px;padding:0 4px}
-#dist{font:700 clamp(40px,12.5vw,54px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+#dist{font:700 clamp(34px,10.5vw,44px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 #dist small{font-size:.45em;font-weight:600;color:var(--mut);margin-left:3px}
 #stats{flex:1;display:flex;flex-direction:column;color:var(--mut);font-size:14px;line-height:1.35;white-space:nowrap}
 #stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-#unitBtn{width:44px;height:44px;border-radius:22px;background:var(--panel);font-weight:600;flex:none}
+#fDraw{width:44px;height:44px;border-radius:22px;background:var(--panel);color:var(--ink);display:grid;place-items:center;flex:none}
+#fDraw[aria-pressed=true]{background:var(--acc);color:#fff}
 /* modalità */
 #modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;background:var(--panel);border-radius:14px;padding:3px}
 #modes button{height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
@@ -45,15 +50,16 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 /* mappa a tutto schermo */
 #mapWrap{position:absolute;inset:0;overflow:hidden}
 #map{position:absolute;inset:0;background:var(--panel)}
-.fab{position:absolute;right:10px;width:44px;height:44px;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);display:grid;place-items:center;z-index:500}
-#fSearch{top:calc(var(--topH,160px) + 10px)}#fLayer{top:calc(var(--topH,160px) + 62px)}#fLoc{top:calc(var(--topH,160px) + 114px)}
-#fDraw{left:10px;right:auto;top:calc(var(--topH,160px) + 10px);width:auto;padding:0 14px;gap:8px;display:flex;align-items:center;font-weight:600;font-size:15px}
-#fDraw[aria-pressed=true]{background:var(--acc);color:#fff}
+#fabs{position:absolute;right:10px;top:calc(var(--topH,160px) + 10px);z-index:500;display:flex;flex-direction:column;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.22);overflow:hidden}
+.fab{width:40px;height:40px;color:var(--ink);display:grid;place-items:center}
+.fab+.fab{border-top:1px solid var(--line)}
+.fab svg.i{width:20px;height:20px}
 #hint{position:absolute;left:50%;bottom:calc(var(--barB,80px) + 12px);transform:translateX(-50%);background:var(--bg);padding:10px 16px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:500;font-size:15px;white-space:nowrap;pointer-events:none}
 .leaflet-bottom{bottom:var(--barB,80px)}
 /* barra comandi flottante */
-#bar{position:absolute;left:10px;right:10px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 20px));z-index:600;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;background:var(--bg);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
-#bar button{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;border-radius:14px}
+#bar{position:absolute;left:10px;right:10px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 20px));z-index:600;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:3px;background:var(--bg);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
+#bar button{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:1.1;border-radius:12px}
+#bar svg.i{width:21px;height:21px}
 #bar button:active,.row:active{background:var(--panel)}
 #bar button:disabled{opacity:.35}
 /* pannelli */
@@ -100,10 +106,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* marcatori */
 .pt{width:30px;height:30px;display:grid;place-items:center}
-.pt i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pt i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--route);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .pt.s i{width:20px;height:20px;background:var(--ok);border-color:#fff}
-.pt.e i{width:20px;height:20px;background:var(--acc);border-color:#fff}
-.km{background:#fff;color:#14161a;border:2px solid var(--acc);border-radius:10px;font:700 13px/18px system-ui,sans-serif;text-align:center;min-width:22px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.3);width:auto!important;white-space:nowrap}
+.pt.e i{width:20px;height:20px;background:var(--route);border-color:#fff}
+.km{background:#fff;color:#14161a;border:2px solid var(--route);border-radius:10px;font:700 13px/18px system-ui,sans-serif;text-align:center;min-width:22px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.3);width:auto!important;white-space:nowrap}
 .me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 .leaflet-control-attribution{font-size:10px}
 @media (prefers-reduced-motion:reduce){.sheet,#search,#toast,#scrim{transition:none}}
@@ -131,6 +137,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 15v6h14v-6"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 8h13a4 4 0 0 1 0 8H8"/><path d="m8 4-4 4 4 4"/><path d="m11 13-3 3 3 3"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.9-.7-1.2-.7-2 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.9-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></symbol>
 </svg>
 
@@ -141,7 +150,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
       <div id="dist">0,00<small>km</small></div>
       </div>
     <div id="stats"><span>↑ <b id="sUp">–</b> · ↓ <b id="sDn">–</b></span><span><b id="sPts">0</b> punti</span></div>
-    <button id="unitBtn" aria-label="Cambia unità">km</button>
+    <button id="fDraw" aria-pressed="true" aria-label="Disegno attivo"><svg class="i"><use id="drawIco" href="#i-pen"/></svg></button>
   </header>
   <nav id="modes" aria-label="Modalità percorso">
     <button data-m="foot" aria-pressed="true"><svg class="i"><use href="#i-walk"/></svg>Piedi</button>
@@ -152,10 +161,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   </div>
   <main id="mapWrap">
     <div id="map"></div>
-    <button class="fab" id="fDraw" aria-pressed="true"><svg class="i"><use href="#i-pen"/></svg><span id="drawTxt">Disegno</span></button>
+    <div id="fabs">
     <button class="fab" id="fSearch" aria-label="Cerca luogo"><svg class="i"><use href="#i-search"/></svg></button>
-    <button class="fab" id="fLayer" aria-label="Tipo di mappa"><svg class="i"><use href="#i-layer"/></svg></button>
     <button class="fab" id="fLoc" aria-label="La mia posizione"><svg class="i"><use href="#i-loc"/></svg></button>
+    </div>
     <div id="hint">Tocca la mappa per segnare la partenza</div>
   </main>
   <footer id="bar">
@@ -188,9 +197,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
     <button class="row" id="mGpx"><svg class="i"><use href="#i-out"/></svg><span>Esporta GPX</span></button>
     <button class="row" id="mGpxIn"><svg class="i"><use href="#i-in"/></svg><span>Importa GPX</span></button>
     <div class="grp">Impostazioni</div>
+    <div class="row"><svg class="i"><use href="#i-layer"/></svg><span>Mappa</span><div class="seg2" id="laySeg"><button data-v="0">Strade</button><button data-v="1">Topo</button><button data-v="2">Satellite</button></div></div>
+    <div class="row"><svg class="i"><use href="#i-palette"/></svg><span>Colori</span><div class="seg2" id="palSeg"><button data-v="red">Rosso</button><button data-v="blue">Blu</button></div></div>
     <div class="row"><svg class="i"><use href="#i-sun"/></svg><span>Aspetto</span><div class="seg2" id="thSeg"><button data-v="auto">Auto</button><button data-v="light">Giorno</button><button data-v="dark">Notte</button></div></div>
     <div class="row"><svg class="i"><use href="#i-flag"/></svg><span>Indicatori di distanza</span><div class="seg2" id="kmSeg"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
-    <div class="row"><svg class="i"><use href="#i-layer"/></svg><span>Unità</span><div class="seg2" id="unSeg"><button data-v="km">km</button><button data-v="mi">mi</button></div></div>
+    <div class="row"><svg class="i"><use href="#i-ruler"/></svg><span>Unità</span><div class="seg2" id="unSeg"><button data-v="km">km</button><button data-v="mi">mi</button></div></div>
     <div class="grp">Dati</div>
     <button class="row" id="mExp"><svg class="i"><use href="#i-out"/></svg><span>Esporta backup (JSON)</span></button>
     <button class="row" id="mImp"><svg class="i"><use href="#i-in"/></svg><span>Importa backup (JSON)</span></button>
@@ -217,7 +228,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const VERSION = 'v1.4';
+const VERSION = 'v1.5';
 const $ = id => document.getElementById(id);
 $('ver').textContent = VERSION;
 
@@ -225,18 +236,20 @@ $('ver').textContent = VERSION;
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-const set = Object.assign({ unit: 'km', km: true, layer: 0, mode: 'foot', theme: 'auto', view: [44.9133, 8.6150, 14] }, load('mp.set', {}));
+const set = Object.assign({ unit: 'km', km: true, layer: 0, mode: 'foot', theme: 'auto', pal: 'red', view: [44.9133, 8.6150, 14] }, load('mp.set', {}));
 
 /* ---------- aspetto: automatico, giorno o notte ---------- */
 const mqDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const root = document.documentElement;
   if (set.theme === 'light' || set.theme === 'dark') root.dataset.theme = set.theme; else delete root.dataset.theme;
+  if (set.pal === 'blue') root.dataset.pal = 'blue'; else delete root.dataset.pal;
   const dark = set.theme === 'dark' || (set.theme !== 'light' && mqDark.matches);
-  document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#14161a' : '#ffffff');
+  document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? (set.pal === 'blue' ? '#0a1124' : '#14161a') : '#ffffff');
 }
 applyTheme();
 mqDark.addEventListener('change', applyTheme);
+const ROUTE = () => getComputedStyle(document.documentElement).getPropertyValue('--route').trim() || '#e8361e';
 const saveSet = () => store('mp.set', set);
 let pts = [], segs = [];           // pts: [lat,lng]; segs[i] collega pts[i] e pts[i+1]
 let hist = [];                     // stati per Annulla
@@ -374,9 +387,9 @@ function render(changed) {
   segs.forEach(g => (g.p ? pend : done).push(g.c));
   if (done.length) {
     L.polyline(done, { color: '#fff', weight: 9, opacity: .9, interactive: false }).addTo(gLine);
-    L.polyline(done, { color: '#e8361e', weight: 5, interactive: false }).addTo(gLine);
+    L.polyline(done, { color: ROUTE(), weight: 5, interactive: false }).addTo(gLine);
   }
-  if (pend.length) L.polyline(pend, { color: '#e8361e', weight: 4, dashArray: '6 8', interactive: false }).addTo(gLine);
+  if (pend.length) L.polyline(pend, { color: ROUTE(), weight: 4, dashArray: '6 8', interactive: false }).addTo(gLine);
   pts.forEach((p, i) => {
     const last = i === pts.length - 1 && i > 0;
     const cls = i === 0 ? 's' : last ? 'e' : '';
@@ -399,7 +412,6 @@ function render(changed) {
   const tot = total();
   $('dist').innerHTML = `${fmtD(tot)}<small>${set.unit}</small>`;
   $('sPts').textContent = pts.length;
-  $('unitBtn').textContent = set.unit;
   $('hint').style.display = pts.length || !draw ? 'none' : 'block';
   $('bUndo').disabled = !hist.length; $('bClear').disabled = !pts.length; $('bLoop').disabled = pts.length < 2;
   showElev();
@@ -459,7 +471,7 @@ function drawProf() {
   profBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" font-size="13" fill="currentColor">
     <line x1="${pl}" x2="${W - pr}" y1="${y(hi)}" y2="${y(hi)}" stroke="currentColor" opacity=".15"/>
     <line x1="${pl}" x2="${W - pr}" y1="${y(lo)}" y2="${y(lo)}" stroke="currentColor" opacity=".15"/>
-    <path d="${area}" fill="#e8361e" opacity=".18"/><path d="${path}" fill="none" stroke="#e8361e" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${area}" fill="${ROUTE()}" opacity=".18"/><path d="${path}" fill="none" stroke="${ROUTE()}" stroke-width="2.5" stroke-linejoin="round"/>
     <text x="${pl - 6}" y="${y(hi) + 4}" text-anchor="end" opacity=".7">${Math.round(hi)}</text>
     <text x="${pl - 6}" y="${y(lo) + 4}" text-anchor="end" opacity=".7">${Math.round(lo)} ${hu}</text>
     <text x="${pl}" y="${H - 6}" opacity=".7">0</text>
@@ -485,15 +497,17 @@ function syncUI() {
 document.querySelectorAll('#kmSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === set.km));
   document.querySelectorAll('#unSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === set.unit));
   document.querySelectorAll('#thSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === set.theme));
-  $('fDraw').setAttribute('aria-pressed', draw); $('drawTxt').textContent = draw ? 'Disegno' : 'Solo mappa';
+  $('fDraw').setAttribute('aria-pressed', draw); $('drawIco').setAttribute('href', draw ? '#i-pen' : '#i-hand'); $('fDraw').setAttribute('aria-label', draw ? 'Disegno attivo' : 'Solo mappa');
+  document.querySelectorAll('#laySeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === set.layer));
+  document.querySelectorAll('#palSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === set.pal));
   $('mCount').textContent = routes().length || '';
 }
 const setUnit = u => { set.unit = u; saveSet(); syncUI(); render(); };
-$('unitBtn').onclick = () => setUnit(set.unit === 'km' ? 'mi' : 'km');
 document.querySelectorAll('#unSeg button').forEach(b => b.onclick = () => setUnit(b.dataset.v));
 document.querySelectorAll('#kmSeg button').forEach(b => b.onclick = () => { set.km = b.dataset.v === '1'; saveSet(); syncUI(); render(); });
-$('fDraw').onclick = () => { draw = !draw; syncUI(); render(); toast(draw ? 'Tocca la mappa per aggiungere punti' : 'Puoi muovere la mappa senza aggiungere punti'); };
-$('fLayer').onclick = () => { set.layer = (set.layer + 1) % LAYERS.length; saveSet(); setLayer(set.layer); toast('Mappa ' + LAYERS[set.layer].n.toLowerCase()); };
+$('fDraw').onclick = () => { draw = !draw; syncUI(); render(); toast(draw ? 'Disegno attivo: tocca la mappa per aggiungere punti' : 'Solo mappa: puoi muoverti senza aggiungere punti'); };
+document.querySelectorAll('#palSeg button').forEach(b => b.onclick = () => { set.pal = b.dataset.v; saveSet(); applyTheme(); syncUI(); render(); });
+document.querySelectorAll('#laySeg button').forEach(b => b.onclick = () => { set.layer = +b.dataset.v; saveSet(); setLayer(set.layer); syncUI(); });
 
 $('bUndo').onclick = () => { if (hist.length) restore(hist.pop()); };
 $('bClear').onclick = () => { if (!pts.length) return; remember(); pts = []; segs = []; elev = null; elevKey = ''; render(true); toast('Percorso cancellato. Annulla per recuperarlo'); };
