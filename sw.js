@@ -1,5 +1,5 @@
-const CACHE = 'misura-percorso-v1.7';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
+const CACHE = 'misura-percorso-v1.8';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 
 self.addEventListener('install', e => {
